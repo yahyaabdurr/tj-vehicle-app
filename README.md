@@ -1,73 +1,120 @@
-# React + TypeScript + Vite
+# 🚍 Vehicle Tracker App
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A React-based public transportation tracker that allows users to view active vehicles, filter by route, trip, and vehicle type, and see detailed vehicle information on a map.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## 🔹 Features
 
-## React Compiler
+- **Vehicle List**: Display active public transportation vehicles.
+- **Filters**:
+  - Multi-select **Route**
+  - Multi-select **Trip** (dependent on selected routes)
+  - **Vehicle Type** (Light Rail, Heavy Rail, Commuter Rail, Bus, Ferry)
+- **Pagination**: Infinite scroll / page navigation.
+- **Vehicle Detail Modal**:
+  - Vehicle status, route, trip, coordinates
+  - Map view using **Leaflet**
+- **Responsive UI** using **Tailwind CSS**
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+---
 
-## Expanding the ESLint configuration
+## 🏗 Architecture Overview
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+This project follows **Clean Architecture** principles to separate concerns clearly.
+src/
+├─ domain/ # Entities & business rules
+│ └─ entities/ # Vehicle, Trip, Route
+├─ data/ # Data layer (repositories, API clients, mappers)
+│ ├─ api/
+│ ├─ repositories/
+│ └─ mapper/
+├─ usecases/ # Application layer, orchestrates operations
+├─ presentation/ # UI layer (React components & hooks)
+│ ├─ components/
+│ ├─ hooks/
+│ └─ routes/
+├─ shared/ # Shared types, constants, utilities
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+### 🔹 Layer Responsibilities
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+1. **Domain Layer**  
+   - Core entities: `Vehicle`, `Trip`, `Route`.  
+   - Pure business logic, independent of UI or frameworks.
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+2. **Data Layer**  
+   - Fetches data from APIs via Axios (`apiClient`).  
+   - Maps raw API response → domain entities.  
+   - Implements **Repository Pattern** for decoupling data sources.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+3. **UseCase / Application Layer**  
+   - Connects data layer with UI.  
+   - Example: `getVehiclesUseCase.execute(params)`.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+4. **Presentation Layer**  
+   - React components & hooks handle rendering, state, and user interactions.  
+   - Filters & modals communicate with use cases via hooks (`useVehicles`).
+
+5. **Shared Layer**  
+   - Common types like `SelectOption`.  
+   - Constants like `VEHICLE_TYPE_OPTIONS`.
+
+---
+
+## 🔹 Data Flow Diagram
+
+[UI / Components]
+|
+v
+[Hooks / Presentation Logic] <--- Filter changes
+|
+v
+[UseCases] ----> Executes business rules
+|
+v
+[Repositories] ----> Fetch data from API / transform
+|
+v
+[API Server]
+|
+v
+Response (JSON)
+|
+v
+[Entities / Domain Models] --> Rendered in UI
+
+
+
+**Example**:
+
+- User selects route → trips dropdown updates (dependent)
+- User selects filters → `useVehicles` hook calls `getVehiclesUseCase.execute(params)`  
+- Repository fetches data → mapped to `Vehicle` entity → UI renders cards  
+- Click vehicle → `VehicleDetailModal` opens via **React Portal** → map + details
+
+---
+
+## 🛠 Tech Stack
+
+- **Frontend**: React 18 + TypeScript  
+- **UI**: Tailwind CSS + React Select + react-select-async-paginate  
+- **Maps**: Leaflet (`react-leaflet`)  
+- **State Management**: React Hooks  
+- **API**: Axios  
+- **Architecture**: Clean Architecture / Hexagonal Architecture  
+
+---
+
+## ⚡ Installation
+
+```bash
+# Clone the repository
+git clone https://github.com/username/tj-vehicle-app.git
+cd tj-vehicle-app
+
+# Install dependencies
+npm install
+
+# Run the app
+npm run dev
