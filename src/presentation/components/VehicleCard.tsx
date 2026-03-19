@@ -24,9 +24,7 @@ const VehicleCard = ({ vehicle, onClick }: Props) => {
     const routeColor = `#${vehicle.route?.attributes?.color || "3b82f6"}`;
     const textColor = `#${vehicle.route?.attributes?.text_color || "FFFFFF"}`;
 
-    // =========================
-    // ICON VEHICLE TYPE
-    // =========================
+
     const getVehicleIcon = (type?: number) => {
         const iconProps = { size: 22, strokeWidth: 2 };
         switch (type) {
@@ -39,9 +37,7 @@ const VehicleCard = ({ vehicle, onClick }: Props) => {
         }
     };
 
-    // =========================
-    // TIME AGO
-    // =========================
+
     const calculateTimeAgo = () => {
         const diffInSeconds = Math.floor(
             (Date.now() - new Date(vehicle.updatedAt).getTime()) / 1000
@@ -62,6 +58,13 @@ const VehicleCard = ({ vehicle, onClick }: Props) => {
         return () => clearInterval(interval);
     }, [vehicle.updatedAt]);
 
+
+    const getSpeedColor = (speed?: number) => {
+        if (!speed) return "text-slate-400";
+        if (speed < 10) return "text-red-500";
+        if (speed < 30) return "text-yellow-500";
+        return "text-emerald-600";
+    };
 
     const getAccesibleStatus = (val: number | undefined, type: string) => {
 
@@ -152,15 +155,44 @@ const VehicleCard = ({ vehicle, onClick }: Props) => {
                                 style={{ backgroundColor: routeColor }}
                             />
                         </div>
+                        {/* ✅ MODIFIED: telemetry layout */}
+                        <div className="flex gap-6">
 
-                        <div>
-                            <p className="text-[9px] font-bold uppercase text-slate-400">
-                                Current
-                            </p>
-                            <p className="text-xs font-mono font-semibold text-slate-700">
-                                {vehicle.latitude.toFixed(4)}, {vehicle.longitude.toFixed(4)}
-                            </p>
+                            {/* STOP */}
+                            <div>
+                                <p className="text-[9px] font-bold uppercase text-slate-400">
+                                    Current Stop
+                                </p>
+                                <p className="text-xs font-mono font-semibold text-slate-700">
+                                    {vehicle.stop?.attributes?.name || "N/A"} ({vehicle.currentStopSequence})
+                                </p>
+                            </div>
+
+                            {/* POSITION */}
+                            <div>
+                                <p className="text-[9px] font-bold uppercase text-slate-400">
+                                    Position
+                                </p>
+                                <p className="text-xs font-mono font-semibold text-slate-700">
+                                    {vehicle.latitude.toFixed(4)}, {vehicle.longitude.toFixed(4)}
+                                </p>
+                            </div>
+
+                            {/* ✅ NEW: SPEED */}
+                            <div>
+                                <p className="text-[9px] font-bold uppercase text-slate-400">
+                                    Speed
+                                </p>
+                                <p className={`text-xs font-mono font-semibold ${getSpeedColor(vehicle.speed)}`}>
+                                    {vehicle.speed
+                                        ? `${vehicle.speed} km/h`
+                                        : "N/A"}
+                                </p>
+                            </div>
+
                         </div>
+
+
                     </div>
 
                     {/* DESTINATION */}

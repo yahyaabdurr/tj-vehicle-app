@@ -22,6 +22,7 @@ export const mapVehicle = (
         latitude: item.attributes.latitude,
         longitude: item.attributes.longitude,
         updatedAt: item.attributes.updated_at,
+        speed: item.attributes?.speed,
         currentStopSequence: item.attributes.current_stop_sequence,
         route: routeId
             ? {

@@ -1,9 +1,7 @@
 import { useState } from "react"
 import useVehicles from "../hooks/useVehicles"
 import Pagination from "../components/Pagination"
-import RenderState from "../components/common/RenderState"
 import VehicleList from "../components/VehicleList"
-// import FilterBar from "../components/FilterBar"
 import VehicleDetailModal from "../components/VehicleDetailModal"
 import type { Vehicle } from "../../domain/entities/Vehicle"
 import FilterBar from "../components/FilterBar"
@@ -54,10 +52,12 @@ export default function VehicleListPage() {
 
 
 
-            <VehicleDetailModal
-                vehicle={vehicles.find((v) => v.id === selectedId) || undefined}
-                onClose={() => setSelectedId(null)}
-            />
+            {selectedId && (
+                <VehicleDetailModal
+                    vehicleId={selectedId}
+                    onClose={() => setSelectedId(null)}
+                />
+            )}
 
         </div>
 

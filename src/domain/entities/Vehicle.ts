@@ -4,7 +4,8 @@ export interface Vehicle {
     label: string
     status: string
     latitude: number
-    longitude: number
+    longitude: number,
+    speed: number,
     updatedAt: string
     currentStopSequence?: number;
     route?: {

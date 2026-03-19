@@ -13,7 +13,7 @@ function VehicleList({
     loading = false,
     onSelectVehicle,
 }: VehicleListProps) {
-    // 1. IMPROVED SKELETON (Matches the actual card shape)
+
     if (loading) {
         return (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 p-6">
@@ -27,7 +27,7 @@ function VehicleList({
         );
     }
 
-    // 2. STYLISH EMPTY STATE
+
     if (!vehicles.length) {
         return (
             <div className="flex flex-col items-center justify-center py-20 px-6 text-center">
@@ -42,7 +42,7 @@ function VehicleList({
         );
     }
 
-    // 3. CLEAN DATA STATE
+
     return (
         /* Increased gap to -8 or -10 for more breathing room */
         <div className="w-full max-w-7xl mx-auto px-6 py-8">

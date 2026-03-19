@@ -26,7 +26,11 @@ export class VehicleRepositoryImpl {
     }
 
     async getVehicleDetail(id: string) {
-        const res = await apiClient.get(`/vehicles/${id}`)
+        const res = await apiClient.get(`/vehicles/${id}`, {
+            params: {
+                include: "trip,route,stop",
+            },
+        })
         const raw = res.data;
 
         return mapVehicle(raw.data, mapIncluded(raw.included))
